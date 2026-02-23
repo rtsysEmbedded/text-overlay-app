@@ -21,4 +21,6 @@ Then open http://localhost:5173
 ```bash
 npm run build
 npm run preview
+sudo npm i -g vercel && vercel
+vercel --prod
 ```

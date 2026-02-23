@@ -1,6 +1,28 @@
 <script>
   import { onMount } from 'svelte';
 
+  let deferredPrompt = null;
+  let showInstallBanner = false;
+
+  onMount(() => {
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      showInstallBanner = true;
+    });
+    window.addEventListener("appinstalled", () => {
+      showInstallBanner = false;
+    });
+  });
+
+  async function installApp() {
+    if (!deferredPrompt) return;
+    deferredPrompt.prompt();
+    const { outcome } = await deferredPrompt.userChoice;
+    deferredPrompt = null;
+    if (outcome === "accepted") showInstallBanner = false;
+  }
+
   let imageFile = null;
   let imagePreview = null;
   let text = '';
@@ -136,6 +158,14 @@
 </svelte:head>
 
 <canvas bind:this={canvas} style="display:none"></canvas>
+
+{#if showInstallBanner}
+<div class="install-banner">
+  <span>📲 Install TextStamp on your device!</span>
+  <button on:click={installApp}>Install</button>
+  <button class="dismiss" on:click={() => showInstallBanner = false}>✕</button>
+</div>
+{/if}
 
 <main>
   <header>
@@ -561,4 +591,38 @@
   }
 
   .download-btn:hover { background: #e8e4dc; color: #0f0f0f; }
+
+  /* Install banner */
+  :global(.install-banner) {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: #e8403a;
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+    padding: 0.9rem 1.5rem;
+    z-index: 999;
+    font-family: 'Crimson Pro', Georgia, serif;
+    font-size: 1rem;
+  }
+  :global(.install-banner button) {
+    background: white;
+    color: #e8403a;
+    border: none;
+    border-radius: 3px;
+    padding: 0.4rem 1rem;
+    font-weight: bold;
+    cursor: pointer;
+    font-size: 0.9rem;
+  }
+  :global(.install-banner button.dismiss) {
+    background: transparent;
+    color: white;
+    font-size: 1.1rem;
+    padding: 0.2rem 0.5rem;
+  }
 </style>
