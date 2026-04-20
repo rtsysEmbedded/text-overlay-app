@@ -24,3 +24,5 @@ npm run preview
 sudo npm i -g vercel && vercel
 vercel --prod
 ```
+
+https://text-overlay-app.vercel.app 
